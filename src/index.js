@@ -399,9 +399,10 @@ Sortable.prototype = {
     Sortable.ghost = ghostEl;
     container.appendChild(ghostEl);
 
-    const ox = ((dragEvent.clientX - rect.left) / parseInt(ghostEl.style.width)) * 100;
-    const oy = ((dragEvent.clientY - rect.top) / parseInt(ghostEl.style.height)) * 100;
-    css(ghostEl, 'transform-origin', `${ox}% ${oy}%`);
+    const ghostRect = getRect(ghostEl);
+    const ox = dragEvent.clientX - ghostRect.left;
+    const oy = dragEvent.clientY - ghostRect.top;
+    css(ghostEl, 'transform-origin', `${ox}px ${oy}px`);
     css(ghostEl, 'will-change', 'transform');
   },
 
@@ -680,11 +681,13 @@ Sortable.prototype = {
 
     this._cancelStart();
 
-    off(listenerEl, 'touchmove', this._nearestSortable);
-    off(listenerEl, 'mousemove', this._nearestSortable);
-    off(listenerEl, 'mouseup', this._onDrop);
-    off(listenerEl, 'touchend', this._onDrop);
-    off(listenerEl, 'touchcancel', this._onDrop);
+    if (listenerEl) {
+      off(listenerEl, 'touchmove', this._nearestSortable);
+      off(listenerEl, 'mousemove', this._nearestSortable);
+      off(listenerEl, 'mouseup', this._onDrop);
+      off(listenerEl, 'touchend', this._onDrop);
+      off(listenerEl, 'touchcancel', this._onDrop);
+    }
 
     off(document, 'selectstart', preventDefault);
     Safari && css(document.body, 'user-select', '');
@@ -694,14 +697,16 @@ Sortable.prototype = {
     }
 
     if (startEl) {
+      toggleClass(dragEl, options.chosenClass, false);
+    }
+
+    if (event && startEl) {
       fromEl = startEl;
       oldIndex = startIndex;
 
       if (targetEl === cloneEl) {
         targetEl = dragEl;
       }
-
-      toggleClass(dragEl, options.chosenClass, false);
 
       _dispatchEvent({
         sortable: this,
@@ -722,12 +727,12 @@ Sortable.prototype = {
         this.animator.animate(() => {
           options.dropOnAnimationEnd && this._onEnd(evt);
         });
-      } else {
-        this._nulling();
+
+        return;
       }
-    } else {
-      this._nulling();
     }
+
+    this._nulling();
   },
 
   _onEnd(evt) {
@@ -790,20 +795,22 @@ Sortable.prototype = {
       Sortable.dragged =
         null;
 
-    this.autoScroller.nulling();
+    this.autoScroller && this.autoScroller.nulling();
   },
 
   destroy() {
-    this._cancelStart();
-    this._nulling();
-
     off(this.el, 'touchstart', this._onDrag);
     off(this.el, 'mousedown', this._onDrag);
 
-    const index = sortables.indexOf(this.el);
-    index > -1 && sortables.splice(index, 1);
+    this.animator.cancel();
 
-    this.el[expando] = this.animator = this.autoScroller = null;
+    this._onDrop();
+
+    const sortableIndex = sortables.indexOf(this.el);
+    sortableIndex > -1 && sortables.splice(sortableIndex, 1);
+
+    this.el[expando] = null;
+    this.el = null;
   },
 
   option(key, value) {
@@ -813,8 +820,6 @@ Sortable.prototype = {
 
     // set option
     this.options[key] = value;
-    this.animator.options[key] = value;
-    this.autoScroller.options[key] = value;
 
     if (key === 'group') {
       _prepareGroup(this.options);

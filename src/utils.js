@@ -76,6 +76,13 @@ export function isHTMLElement(el) {
   return el.nodeType === 1 || el === window || el === document;
 }
 
+/**
+ * element is visible or not
+ */
+export function isElementVisible(el) {
+  return css(el, 'display') !== 'none' && !el.hidden;
+}
+
 export function getScrollingElement(el, includeSelf) {
   // skip to window
   if (!el || !el.getBoundingClientRect) {
@@ -227,9 +234,7 @@ export function lastChild(el, selector) {
 
   while (
     last &&
-    (last === Sortable.ghost ||
-      css(last, 'display') === 'none' ||
-      (selector && !matches(last, selector)))
+    (last === Sortable.ghost || !isElementVisible(last) || (selector && !matches(last, selector)))
   ) {
     last = last.previousElementSibling;
   }
@@ -250,7 +255,7 @@ export function index(el, selector) {
     if (
       el !== Sortable.ghost &&
       el.nodeName.toUpperCase() !== 'TEMPLATE' &&
-      css(el, 'display') !== 'none' &&
+      isElementVisible(el) &&
       (!selector || matches(el, selector))
     ) {
       index++;
@@ -271,7 +276,7 @@ export function getChild(el, childNum, selector, includeDragEl) {
   while (i < children.length) {
     if (
       children[i] !== Sortable.ghost &&
-      css(children[i], 'display') !== 'none' &&
+      isElementVisible(children[i]) &&
       (includeDragEl || children[i] !== Sortable.dragged) &&
       closest(children[i], selector, el, false)
     ) {
@@ -339,15 +344,15 @@ export function detectDirection(el, selector) {
  * add or remove element's class
  */
 export function toggleClass(el, name, isAdd) {
-  if (el && name) {
-    if (el.classList) {
-      el.classList[isAdd ? 'add' : 'remove'](name);
-    } else {
-      const className = (' ' + el.className + ' ')
-        .replace(R_SPACE, ' ')
-        .replace(' ' + name + ' ', ' ');
-      el.className = (className + (isAdd ? ' ' + name : '')).replace(R_SPACE, ' ');
-    }
+  if (!el || !name) return;
+
+  if (el.classList) {
+    el.classList[isAdd ? 'add' : 'remove'](name);
+  } else {
+    const className = (' ' + el.className + ' ')
+      .replace(R_SPACE, ' ')
+      .replace(' ' + name + ' ', ' ');
+    el.className = (className + (isAdd ? ' ' + name : '')).replace(R_SPACE, ' ');
   }
 }
 

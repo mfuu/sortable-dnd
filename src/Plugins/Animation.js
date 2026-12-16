@@ -1,9 +1,10 @@
 import Sortable from '../index.js';
-import { css, getRect, isRectEqual, matrix, repaint } from '../utils.js';
+import { css, getRect, isRectEqual, isElementVisible, matrix, repaint } from '../utils.js';
 
 function Animation(options) {
   this.options = options;
   this.animationStack = [];
+  this.animationQueue = [];
   this.animationCallbackId = null;
 }
 
@@ -24,7 +25,7 @@ Animation.prototype = {
     // Animate only elements within the visible area
     for (let i = 0, len = children.length; i < len; i++) {
       const el = children[i];
-      if (el === Sortable.ghost || css(el, 'display') === 'none') continue;
+      if (el === Sortable.ghost || !isElementVisible(el)) continue;
 
       const rect = getRect(el);
       if (rect.bottom < 0 || rect.right < 0) continue;
@@ -33,7 +34,7 @@ Animation.prototype = {
       if (animations.length === 0 && el.previousElementSibling) {
         let prevEl = el.previousElementSibling;
         do {
-          if (prevEl && prevEl !== Sortable.ghost && css(prevEl, 'display') !== 'none') {
+          if (prevEl && prevEl !== Sortable.ghost && isElementVisible(prevEl)) {
             break;
           }
         } while ((prevEl = prevEl.previousElementSibling));
@@ -113,6 +114,7 @@ Animation.prototype = {
 
     if (animationQueue.length > 0) {
       this.repaintDummy = repaint(document.body);
+      this.animationQueue = animationQueue;
 
       let easing = this.options.easing || '';
       animationQueue.forEach(({ el, time }) => {
@@ -136,6 +138,20 @@ Animation.prototype = {
     } else {
       typeof callback === 'function' && callback();
     }
+  },
+
+  cancel() {
+    clearTimeout(this.animationCallbackId);
+    this.animationCallbackId = null;
+
+    this.animationQueue.forEach(({ el }) => {
+      typeof el.animating === 'number' && clearTimeout(el.animating);
+      css(el, 'transition', '');
+      css(el, 'transform', '');
+      el.animating = el.prevFromRect = el.prevToRect = null;
+    });
+    this.animationQueue = [];
+    this.animationStack = [];
   },
 };
 

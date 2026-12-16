@@ -52,6 +52,7 @@ export default defineConfig({
           { text: 'Group', link: 'group' },
           { text: 'Nested', link: 'nested' },
           { text: 'Multiple', link: 'multiple' },
+          { text: 'Kanban', link: 'kanban' },
         ],
       },
     },

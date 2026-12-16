@@ -197,9 +197,10 @@ export interface SortableOptions {
 
   /**
    * A custom callback function to create or customize the ghost element during dragging.
+   * @param cloneEl The cloned placeholder element.
    * @defaults `undefined`
    */
-  customGhost?: (node: HTMLElement) => HTMLElement;
+  customGhost?: (cloneEl: HTMLElement) => HTMLElement;
 
   /**
    * Direction of the Sortable list. Automatically detected if not provided.
@@ -207,7 +208,7 @@ export interface SortableOptions {
    */
   direction?:
     | Direction
-    | ((event: EventType, dragEl: HTMLElement, sortable: Sortable) => Direction);
+    | ((event: EventType, cloneEl: HTMLElement, sortable: Sortable) => Direction);
 
   /**
    * Animation duration (in milliseconds) when swapping/reordering list items.
@@ -261,6 +262,13 @@ export interface SortableOptions {
    * @defaults `false`
    */
   delayOnTouchOnly?: boolean;
+
+  /**
+   * Whether to bind touch events instead of mouse events for dragging.
+   * Defaults to touch support detection (`'ontouchstart' in window`).
+   * @defaults `'ontouchstart' in window`
+   */
+  supportTouch?: boolean;
 
   /**
    * Distance (in pixels) the pointer must move during a delay period before the drag is cancelled.

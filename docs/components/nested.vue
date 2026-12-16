@@ -58,14 +58,27 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.list-group {
+  --nested-1-bg: var(--vp-c-bg-soft);
+  --nested-2-bg: color-mix(in srgb, var(--vp-c-bg-soft) 88%, #000);
+  --nested-3-bg: color-mix(in srgb, var(--vp-c-bg-soft) 76%, #000);
+}
+
+:global(html.dark .list-group) {
+  --nested-1-bg: color-mix(in srgb, var(--vp-c-bg-soft) 88%, #fff);
+  --nested-2-bg: color-mix(in srgb, var(--vp-c-bg-soft) 70%, #fff);
+  --nested-3-bg: color-mix(in srgb, var(--vp-c-bg-soft) 52%, #fff);
+}
+
 .item {
   position: relative;
   display: block;
   padding: 0.75rem 1.25rem;
   margin-bottom: -1px;
-  border: 1px solid rgba(0, 0, 0, 0.125);
+  border: 1px solid var(--vp-c-divider);
   border-radius: 5px;
   box-shadow: 0px 2px 5px -2px #57bbb4;
+  color: var(--vp-c-text-1);
 }
 
 .chosen {
@@ -73,15 +86,15 @@ onUnmounted(() => {
 }
 
 .nested-1 {
-  background-color: #e6e6e6;
+  background-color: var(--nested-1-bg);
 }
 
 .nested-2 {
-  background-color: #cccccc;
+  background-color: var(--nested-2-bg);
 }
 
 .nested-3 {
-  background-color: #b3b3b3;
+  background-color: var(--nested-3-bg);
 }
 
 .nested-1,

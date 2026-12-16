@@ -7,6 +7,7 @@ import {
 } from '../utils.js';
 
 function AutoScroll(options) {
+  this._options = options;
   this.options = options;
   this.scrollEl = null;
   this.scrollElRect = null;
@@ -21,6 +22,7 @@ function AutoScroll(options) {
 AutoScroll.prototype = {
   nulling() {
     this.stopLoop();
+    this.options = this._options;
     this.scrollEl = null;
     this.scrollElRect = null;
     this.moveEvent = null;
@@ -151,20 +153,16 @@ AutoScroll.prototype = {
     if (clientY < top || clientX > right || clientY > bottom || clientX < left) return false;
 
     const { scrollTop, scrollLeft, scrollHeight, scrollWidth } = this.scrollEl;
-    const dimensionWidth = rect.width;
-    const dimensionHeight = rect.height;
 
     // check if we can scroll in y direction
-    const canScrollY = scrollHeight > dimensionHeight;
+    const canScrollY = scrollHeight > height;
     const inTopThreshold = scrollTop > 0 && clientY <= top + threshold;
-    const inBottomThreshold =
-      scrollTop + dimensionHeight < scrollHeight && clientY >= bottom - threshold;
+    const inBottomThreshold = scrollTop + height < scrollHeight && clientY >= bottom - threshold;
 
     // check if we can scroll in x direction
-    const canScrollX = scrollWidth > dimensionWidth;
+    const canScrollX = scrollWidth > width;
     const inLeftThreshold = scrollLeft > 0 && clientX <= left + threshold;
-    const inRightThreshold =
-      scrollLeft + dimensionWidth < scrollWidth && clientX >= right - threshold;
+    const inRightThreshold = scrollLeft + width < scrollWidth && clientX >= right - threshold;
 
     return (
       (canScrollY && (inTopThreshold || inBottomThreshold)) ||
